@@ -33,7 +33,7 @@ const zipSteps: Record<string, { lead: string; steps: string[] }> = {
     lead: 'Best for GitHub Copilot in your editor. Steps for Copilot shown.',
     steps: [
       'On any skill page, press Download .zip and unzip it.',
-      'Copy the folder into .github/skills in your project.',
+      'Copy the folder into .agents/skills in your project.',
       'Reload your editor so Copilot picks up the skill.',
       'Ask Copilot Chat for a task that matches the skill.',
     ],
@@ -51,7 +51,7 @@ const zipSteps: Record<string, { lead: string; steps: string[] }> = {
     lead: 'Best for the Cursor editor. Steps for Cursor shown.',
     steps: [
       'On any skill page, press Download .zip and unzip it.',
-      'Copy the folder into .cursor/skills in your project.',
+      'Copy the folder into .agents/skills in your project.',
       'Reload Cursor so the agent picks up the skill.',
       'Ask the agent for a task that matches the skill.',
     ],
@@ -100,7 +100,15 @@ export default function InstallGuide() {
   const enabled = ais.filter((a) => a.enabled)
   const [ai, setAi] = useState(getPreferredAi)
   const current = enabled.find((a) => a.slug === ai) ?? enabled[0]
-  const zip = zipSteps[current?.slug ?? 'claude'] ?? zipSteps.claude
+  // AIs without hand-written guide steps use their install steps from the admin.
+  const zip = zipSteps[current?.slug ?? 'claude'] ?? {
+    lead: `Steps for ${current?.name ?? 'your AI'} shown.`,
+    steps: (current?.install_steps ?? '')
+      .split('\n')
+      .map((l) => l.replace(/^\s*\d+[.)]\s*/, '').trim())
+      .filter(Boolean)
+      .map((l) => l.replace(/\{slug\}\.zip/g, 'the .zip').replace(/the \{slug\} folder/g, 'the skill folder').replaceAll('{slug}', 'the skill')),
+  }
   const [open, setOpen] = useState<number | null>(0)
 
   return (

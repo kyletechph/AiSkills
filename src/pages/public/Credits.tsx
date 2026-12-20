@@ -96,6 +96,17 @@ export default function Credits() {
           .
         </p>
         <p className="type-body-sm text-muted">
+          AI logos are the marks of their owners, shown to identify each tool. Several come from{' '}
+          <a href="https://github.com/lobehub/lobe-icons" target="_blank" rel="noreferrer" className="hover:text-primary underline-offset-2 hover:underline">
+            LobeHub Icons
+          </a>{' '}
+          (MIT) and{' '}
+          <a href="https://simpleicons.org" target="_blank" rel="noreferrer" className="hover:text-primary underline-offset-2 hover:underline">
+            Simple Icons
+          </a>{' '}
+          (CC0).
+        </p>
+        <p className="type-body-sm text-muted">
           Made something you'd like listed, or want your work removed? Open an issue on our GitHub and we'll sort it out.
         </p>
       </section>

@@ -79,18 +79,38 @@ export function skillFromZip(info: ZipSkill, downloadUrl: string, ctx: Ctx): Ski
 /** Product names that tie a skill to one AI. "Claude should…" alone doesn't count: it just means "the assistant". */
 const VENDOR_HINTS: Record<string, RegExp> = {
   claude: /claude[\s-]*code|claude\.ai|claude\s+(?:apps?|desktop|products?|api|academy|settings)|anthropic\s+(?:sdk|api)/i,
-  chatgpt: /\bchatgpt\b|\bcodex\b|openai\s+(?:api|sdk|agents?)|\bcustom gpts?\b/i,
+  chatgpt: /\bchatgpt\b|openai\s+(?:api|sdk|agents?)|\bcustom gpts?\b/i,
+  codex: /\bcodex\b/i,
+  windsurf: /\bwindsurf\b/i,
+  cline: /\bcline\b/i,
+  'roo-code': /\broo\s*code\b/i,
+  opencode: /\bopencode\b/i,
+  antigravity: /\bantigravity\b/i,
+  kiro: /\bkiro\b/i,
+  amp: /\bamp\s+(?:cli|agent)\b|ampcode/i,
+  goose: /\bgoose\b/i,
+  junie: /\bjunie\b/i,
+  zed: /\bzed\s+(?:editor|agent)\b/i,
+  warp: /\bwarp\s+(?:terminal|agent)\b/i,
   copilot: /\bcopilot\b/i,
   gemini: /gemini[\s-]*(?:cli|app|code assist|gems?)\b|gemini\.md/i,
   cursor: /\bcursor\s+(?:ide|editor|rules|agent)\b|\.cursor\/|\.cursorrules|\bin cursor\b/i,
 }
 /** Any mention of a brand, product or model: three or more brands named means the skill is general. */
-const BRANDS = [/\bclaude\b|anthropic/i, /\bopenai\b|\bgpt|\bchatgpt\b|\bcodex\b/i, /\bgemini\b|google ai/i, /\bcopilot\b/i, /\bcursor\b/i]
+const BRANDS = [/\bclaude\b|anthropic/i, /\bopenai\b|\bgpt|\bchatgpt\b|\bcodex\b/i, /\bgemini\b|google ai|antigravity/i, /\bcopilot\b/i, /\bcursor\b/i, /\bwindsurf\b/i, /\bcline\b|\broo code\b/i, /\bopencode\b/i, /\bkiro\b/i]
 
 /** The same products as whole words in a skill's name (git-guardrails-claude-code, claude-api…). */
 const NAME_HINTS: Record<string, RegExp> = {
   claude: /\bclaude\b/i,
-  chatgpt: /\b(?:chatgpt|codex|openai)\b/i,
+  chatgpt: /\b(?:chatgpt|openai)\b/i,
+  codex: /\bcodex\b/i,
+  windsurf: /\bwindsurf\b/i,
+  cline: /\bcline\b/i,
+  'roo-code': /\broo\b/i,
+  opencode: /\bopencode\b/i,
+  antigravity: /\bantigravity\b/i,
+  kiro: /\bkiro\b/i,
+  junie: /\bjunie\b/i,
   copilot: /\bcopilot\b/i,
   gemini: /\bgemini\b/i,
   cursor: /\bcursor\b/i,

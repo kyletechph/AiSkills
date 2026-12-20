@@ -30,7 +30,7 @@ export default function ChooseAi() {
         ))}
         <li className="flex min-h-[174px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong px-md text-center">
           <p className="type-caption text-secondary">More AIs coming soon</p>
-          <p className="type-body-sm text-muted">Windsurf, Copilot Studio, and others</p>
+          <p className="type-body-sm text-muted">Trae, Augment, Continue and others</p>
         </li>
       </ul>
       <p className="pb-[120px] pt-10 text-center type-body-sm text-muted">Not sure? Most skills work with every AI. You can switch any time.</p>
