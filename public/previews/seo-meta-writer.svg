@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 320 180" fill="none">
+<defs>
+<radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(160 95) rotate(90) scale(110 170)"><stop stop-color="#60A5FA" stop-opacity="0.4"/><stop offset="1" stop-color="#60A5FA" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(250 30) rotate(90) scale(90 120)"><stop stop-color="#8B5CF6" stop-opacity="0.25"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+</defs>
+<style>
+.f{animation:float 6s ease-in-out infinite}
+.f2{animation:float 7s ease-in-out -2s infinite}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+.blink{animation:blink 1s steps(1) infinite}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow 4s cubic-bezier(.16,1,.3,1) infinite}
+.growy{transform-box:fill-box;transform-origin:center bottom;animation:growy 3.2s ease-in-out infinite}
+.draw{stroke-dasharray:var(--len,400);stroke-dashoffset:var(--len,400);animation:draw 4.5s ease-in-out infinite}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop 4s cubic-bezier(.34,1.56,.64,1) infinite}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+.slide{animation:slide 5s ease-in-out infinite}
+.fade{animation:fade 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.18);opacity:1}}
+@keyframes blink{50%{opacity:0}}
+@keyframes grow{0%{transform:scaleX(0)}45%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes growy{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes draw{0%{stroke-dashoffset:var(--len,400)}50%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:var(--len,400)}}
+@keyframes pop{0%,10%{transform:scale(0);opacity:0}25%,85%{transform:scale(1);opacity:1}100%{transform:scale(0);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slide{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--dx,40px))}}
+@keyframes fade{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;stroke-dashoffset:0!important}}
+</style>
+<rect width="320" height="180" fill="#0B0B0C"/><rect width="320" height="180" fill="url(#g1)"/><rect width="320" height="180" fill="url(#g2)"/>
+<g class="f"><rect x="26" y="30" width="268" height="94" rx="10" fill="#17171A" fill-opacity=".9" stroke="#fff" stroke-opacity=".09" class=""/><circle cx="44" cy="50" r="7" fill="#8B5CF6"/><rect x="58" y="47" width="90" height="3" rx="1.5" fill="#fff" fill-opacity="0.4" class=""/><rect x="40" y="66" width="200" height="6" rx="3.0" fill="#60A5FA" fill-opacity="0.95" class="grow"/><rect x="40" y="82" width="236" height="3" rx="1.5" fill="#fff" fill-opacity="0.45" class=""/><rect x="40" y="92" width="210" height="3" rx="1.5" fill="#fff" fill-opacity="0.45" class=""/><rect x="40" y="102" width="120" height="3" rx="1.5" fill="#fff" fill-opacity="0.45" class=""/></g><rect x="26" y="136" width="268" height="20" rx="6" fill="#17171A" fill-opacity=".9" stroke="#fff" stroke-opacity=".09" class=""/><rect x="34" y="143" width="200" height="6" rx="3" fill="#4ADE80" class="grow"/><text x="286" y="149" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="7" font-weight="700" fill="#4ADE80" fill-opacity="0.9" text-anchor="end" class="">58/60</text>
+</svg>

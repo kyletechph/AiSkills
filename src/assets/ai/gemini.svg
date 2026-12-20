@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Gemini logo" clip-path="url(#clip0_0_6)">
+<path id="Vector" d="M12.88 22.54C13.6267 24.2433 14 26.0633 14 28C14 26.0633 14.3617 24.2433 15.085 22.54C15.8317 20.8367 16.835 19.355 18.095 18.095C19.355 16.835 20.8367 15.8433 22.54 15.12C24.2433 14.3733 26.0633 14 28 14C26.0633 14 24.2433 13.6383 22.54 12.915C20.8822 12.2002 19.3741 11.179 18.095 9.905C16.821 8.62587 15.7998 7.11782 15.085 5.46C14.3617 3.75667 14 1.93667 14 0C14 1.93667 13.6267 3.75667 12.88 5.46C12.1567 7.16333 11.165 8.645 9.905 9.905C8.62587 11.179 7.11782 12.2002 5.46 12.915C3.75667 13.6383 1.93667 14 0 14C1.93667 14 3.75667 14.3733 5.46 15.12C7.16333 15.8433 8.645 16.835 9.905 18.095C11.165 19.355 12.1567 20.8367 12.88 22.54Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_6)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_6" x1="0" y1="28" x2="28" y2="0" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4796E3"/>
+<stop offset="0.55" stop-color="#9177C7"/>
+<stop offset="1" stop-color="#CA6673"/>
+</linearGradient>
+<clipPath id="clip0_0_6">
+<rect width="28" height="28" fill="white"/>
+</clipPath>
+</defs>
+</svg>

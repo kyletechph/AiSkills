@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 320 180" fill="none">
+<defs>
+<radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(160 95) rotate(90) scale(110 170)"><stop stop-color="#8B5CF6" stop-opacity="0.45"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(250 30) rotate(90) scale(90 120)"><stop stop-color="#4ADE80" stop-opacity="0.15"/><stop offset="1" stop-color="#4ADE80" stop-opacity="0"/></radialGradient>
+</defs>
+<style>
+.f{animation:float 6s ease-in-out infinite}
+.f2{animation:float 7s ease-in-out -2s infinite}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+.blink{animation:blink 1s steps(1) infinite}
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow 4s cubic-bezier(.16,1,.3,1) infinite}
+.growy{transform-box:fill-box;transform-origin:center bottom;animation:growy 3.2s ease-in-out infinite}
+.draw{stroke-dasharray:var(--len,400);stroke-dashoffset:var(--len,400);animation:draw 4.5s ease-in-out infinite}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop 4s cubic-bezier(.34,1.56,.64,1) infinite}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+.slide{animation:slide 5s ease-in-out infinite}
+.fade{animation:fade 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.18);opacity:1}}
+@keyframes blink{50%{opacity:0}}
+@keyframes grow{0%{transform:scaleX(0)}45%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes growy{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes draw{0%{stroke-dashoffset:var(--len,400)}50%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:var(--len,400)}}
+@keyframes pop{0%,10%{transform:scale(0);opacity:0}25%,85%{transform:scale(1);opacity:1}100%{transform:scale(0);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slide{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--dx,40px))}}
+@keyframes fade{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;stroke-dashoffset:0!important}}
+</style>
+<rect width="320" height="180" fill="#0B0B0C"/><rect width="320" height="180" fill="url(#g1)"/><rect width="320" height="180" fill="url(#g2)"/>
+<g class="f"><rect x="30" y="38" width="260" height="34" rx="8" fill="#17171A" fill-opacity=".9" stroke="#fff" stroke-opacity=".09" class=""/><text x="44" y="60" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600" fill="#C4B5FD" fill-opacity="1" text-anchor="start" class="">^[a-z0-9]+(-[a-z0-9]+)*$</text></g><g class="pop" style="animation-delay:0ms"><rect x="30" y="98" width="70" height="22" rx="11" fill="#4ADE80" fill-opacity=".16" stroke="#4ADE80" stroke-opacity=".6"/><rect x="40" y="107.5" width="50" height="3" rx="1.5" fill="#4ADE80" fill-opacity="0.7" class=""/></g><g class="pop" style="animation-delay:350ms"><rect x="108" y="98" width="92" height="22" rx="11" fill="#4ADE80" fill-opacity=".16" stroke="#4ADE80" stroke-opacity=".6"/><rect x="118" y="107.5" width="72" height="3" rx="1.5" fill="#4ADE80" fill-opacity="0.7" class=""/></g><g class="pop" style="animation-delay:700ms"><rect x="208" y="98" width="82" height="22" rx="11" fill="#F87171" fill-opacity=".16" stroke="#F87171" stroke-opacity=".6"/><rect x="218" y="107.5" width="62" height="3" rx="1.5" fill="#F87171" fill-opacity="0.7" class=""/></g><g class="pop" style="animation-delay:400ms"><g class="pop" style="animation-delay:0ms"><circle cx="65" cy="138" r="6" fill="#4ADE80" fill-opacity=".18" stroke="#4ADE80" stroke-opacity=".7"/><path d="M62.4 138 l1.8 1.9 l3.4 -3.8" stroke="#4ADE80" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="pop" style="animation-delay:750ms"><g class="pop" style="animation-delay:0ms"><circle cx="154" cy="138" r="6" fill="#4ADE80" fill-opacity=".18" stroke="#4ADE80" stroke-opacity=".7"/><path d="M151.4 138 l1.8 1.9 l3.4 -3.8" stroke="#4ADE80" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="pop" style="animation-delay:1100ms"><g class="pop" style="animation-delay:0ms"><circle cx="249" cy="138" r="6" fill="#F87171" fill-opacity=".18" stroke="#F87171" stroke-opacity=".7"/><path d="M246.4 138 l1.8 1.9 l3.4 -3.8" stroke="#F87171" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>
