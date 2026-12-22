@@ -175,8 +175,8 @@ export default function InstallGuide() {
         </p>
       </div>
 
-      <section className="flex flex-col gap-xs pt-xs">
-        <h2 className="type-h2 text-primary">Questions</h2>
+      <section className="flex flex-col gap-md pt-lg">
+        <h2 className="type-h2 text-primary md:type-h1">Questions</h2>
         <ul className="flex flex-col divide-y divide-line border-b border-line">
           {faqs.map((f, i) => {
             const isOpen = open === i
@@ -189,13 +189,13 @@ export default function InstallGuide() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-${i}-panel`}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="flex w-full items-center justify-between gap-md py-md text-left type-label text-primary"
+                    className="flex w-full items-center justify-between gap-md py-lg text-left text-[17px] font-medium leading-snug text-primary md:type-h3"
                   >
                     {f.q}
-                    <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-muted transition-transform', isOpen && 'rotate-180')} />
+                    <ChevronDown aria-hidden className={cn('size-5 shrink-0 text-muted transition-transform', isOpen && 'rotate-180')} />
                   </button>
                 </h3>
-                <div id={`faq-${i}-panel`} role="region" aria-labelledby={`faq-${i}`} hidden={!isOpen} className="-mt-xs pb-md type-body-sm text-secondary">
+                <div id={`faq-${i}-panel`} role="region" aria-labelledby={`faq-${i}`} hidden={!isOpen} className="-mt-xs pb-lg type-body text-secondary md:type-body-lg">
                   {f.a}
                 </div>
               </li>

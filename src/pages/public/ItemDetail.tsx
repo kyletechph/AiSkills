@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { CommandBox } from '@/components/ui/CommandBox'
 import { InstallTabs } from '@/components/ui/InstallTabs'
+import { Modal } from '@/components/ui/Modal'
 import { isNew, trackEvent } from '@/lib/api'
 import { downloadUrl, isCommunity, isHostedZip, itemSkillCommand, itemSourceUrl, marketplaceCommand, pluginInstallCommand } from '@/lib/constants'
 import { fullNumber } from '@/lib/format'
@@ -222,6 +223,31 @@ function InstallPanel({ item, ais, categoryName }: { item: SkillWithStats; ais: 
   const community = item.source === 'community'
   const folder = item.repo_path?.replace(/\/+$/, '').split('/').pop() ?? item.slug
 
+  const [confirmDownload, setConfirmDownload] = useState(false)
+  const download = {
+    href: hosted ? item.download_url! : fromRepo ? itemSourceUrl(item) : downloadUrl(item.slug),
+    download: hosted ? `${item.slug}.zip` : undefined,
+    target: fromRepo ? '_blank' : undefined,
+    rel: fromRepo ? 'noreferrer' : undefined,
+  }
+  const downloadLabel = fromRepo ? 'Get it on GitHub' : 'Download .zip'
+  const logDownload = () => trackEvent('download', { skill_slug: item.slug, ai_slug: tab })
+  /** After the scripts warning: start the same download the button would have. */
+  const startDownload = () => {
+    const a = document.createElement('a')
+    a.href = download.href
+    if (download.download) a.download = download.download
+    if (download.target) {
+      a.target = download.target
+      a.rel = download.rel ?? ''
+    }
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    logDownload()
+    setConfirmDownload(false)
+  }
+
   return (
     <aside
       aria-label="Install"
@@ -251,13 +277,8 @@ function InstallPanel({ item, ais, categoryName }: { item: SkillWithStats; ais: 
         {isPlugin && <p className="type-caption text-muted">Plugins use each AI's own format. This one is for Claude Code.</p>}
       </div>
 
-      {item.has_scripts && (
-        <Warning>
-          {isPlugin
-            ? 'Includes a hook that runs automatically. Review the files before you install.'
-            : 'Includes scripts. Review the files before you run them.'}
-        </Warning>
-      )}
+      {/* Skills ask before downloading (see the dialog below); plugins have no download, so they warn here. */}
+      {item.has_scripts && isPlugin && <Warning>Includes a hook that runs automatically. Review the files before you install.</Warning>}
 
       {isPlugin ? (
         <div className="flex flex-col gap-2.5">
@@ -285,17 +306,51 @@ function InstallPanel({ item, ais, categoryName }: { item: SkillWithStats; ais: 
         </div>
       ) : (
         <>
-          <Button
-            href={hosted ? item.download_url! : fromRepo ? itemSourceUrl(item) : downloadUrl(item.slug)}
-            download={hosted ? `${item.slug}.zip` : undefined}
-            target={fromRepo ? '_blank' : undefined}
-            rel={fromRepo ? 'noreferrer' : undefined}
-            className="w-full"
-            icon={fromRepo ? <ExternalLink aria-hidden strokeWidth={2} /> : <Download aria-hidden strokeWidth={2} />}
-            onClick={() => trackEvent('download', { skill_slug: item.slug, ai_slug: tab })}
-          >
-            {fromRepo ? 'Get it on GitHub' : 'Download .zip'}
-          </Button>
+          {item.has_scripts ? (
+            <Button
+              className="w-full"
+              icon={fromRepo ? <ExternalLink aria-hidden strokeWidth={2} /> : <Download aria-hidden strokeWidth={2} />}
+              onClick={() => setConfirmDownload(true)}
+            >
+              {downloadLabel}
+            </Button>
+          ) : (
+            <Button
+              href={download.href}
+              download={download.download}
+              target={download.target}
+              rel={download.rel}
+              className="w-full"
+              icon={fromRepo ? <ExternalLink aria-hidden strokeWidth={2} /> : <Download aria-hidden strokeWidth={2} />}
+              onClick={logDownload}
+            >
+              {downloadLabel}
+            </Button>
+          )}
+          <Modal
+            open={confirmDownload}
+            tone="warning"
+            destructive={false}
+            icon={<AlertTriangle aria-hidden className="size-5" strokeWidth={2} />}
+            title="This skill includes scripts"
+            body={
+              <>
+                Scripts are code that can run on your computer. Open the folder and read the files before you use them, and only run scripts you
+                understand.
+              </>
+            }
+            extra={
+              (!hosted || item.repo) && (
+                <a href={itemSourceUrl(item)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 type-label text-accent-fg hover:underline">
+                  Review the files
+                  <ExternalLink aria-hidden className="size-3.5" />
+                </a>
+              )
+            }
+            confirmLabel={fromRepo ? 'Open on GitHub' : 'Download .zip'}
+            onConfirm={startDownload}
+            onClose={() => setConfirmDownload(false)}
+          />
           {(!hosted || item.repo) && (
             <>
               <div className="flex items-center gap-sm" role="separator" aria-label="or install from the terminal">

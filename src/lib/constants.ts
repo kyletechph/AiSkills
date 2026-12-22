@@ -1,4 +1,4 @@
-export const GITHUB_REPO = 'kyletechph/aiskills'
+export const GITHUB_REPO = 'kyletechph/skill-check'
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`
 export const MARKETPLACE_NAME = 'aiskills'
 
