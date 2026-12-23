@@ -149,9 +149,7 @@ export default function ItemDetail({ type }: { type: 'skill' | 'plugin' }) {
       <div className="grid grid-cols-1 gap-xl [grid-template-areas:'preview'_'panel'_'details'] lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-x-10 lg:[grid-template-areas:'preview_panel'_'details_panel']">
         <SkillPreview
           skill={item}
-          icon={type === 'plugin' ? 'package' : category?.icon}
-          iconSize={56}
-          placeholderText={type === 'plugin' ? 'Example output made with this plugin' : 'Example output preview (image or short video)'}
+          categoryName={category?.name}
           className="aspect-[832/460] w-full animate-fade-up rounded-xl border border-line [grid-area:preview]"
         />
 

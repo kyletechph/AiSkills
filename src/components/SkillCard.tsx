@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
-import { CategoryIcon } from '@/components/CategoryIcon'
+import { AutoPreview, type AutoPreviewSkill } from '@/components/AutoPreview'
 import { isNew } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { compactNumber } from '@/lib/format'
@@ -15,7 +16,7 @@ type SkillCardProps = {
   className?: string
 }
 
-/** Skill grid card. Preview image if set, otherwise the violet glow + category icon. */
+/** Skill grid card. Preview image if set, otherwise a mockup drawn from the skill's text. */
 export function SkillCard({ skill, category, showType = true, className }: SkillCardProps) {
   const to = skill.type === 'plugin' ? `/plugins/${skill.slug}` : `/skills/${skill.slug}`
   return (
@@ -26,7 +27,7 @@ export function SkillCard({ skill, category, showType = true, className }: Skill
         className,
       )}
     >
-      <SkillPreview skill={skill} icon={category?.icon} className="h-[180px] w-full rounded-lg">
+      <SkillPreview skill={skill} categoryName={category?.name} compact className="h-[180px] w-full rounded-lg">
         {isNew(skill) && <Badge type="new" className="absolute left-sm top-sm">New</Badge>}
         {showType && skill.type === 'plugin' && <Badge type="plugin" className="absolute right-sm top-sm">Plugin</Badge>}
       </SkillPreview>
@@ -48,31 +49,32 @@ export function SkillCard({ skill, category, showType = true, className }: Skill
 }
 
 type SkillPreviewProps = {
-  skill: Pick<SkillWithStats, 'preview_url' | 'title'>
-  icon?: string
+  skill: AutoPreviewSkill & { preview_url: string | null }
+  categoryName?: string
+  /** Cards: a simpler drawn mockup that stays readable when small. */
+  compact?: boolean
   className?: string
-  iconSize?: number
   children?: React.ReactNode
-  placeholderText?: string
 }
 
 const isVideo = (url: string) => /\.(mp4|webm|mov)(\?|$)/i.test(url)
 
-/** Preview slot: image/video when available, else glow + icon (Figma "Preview/None"). */
-export function SkillPreview({ skill, icon = 'sparkles', className, iconSize = 40, children, placeholderText }: SkillPreviewProps) {
+/** Preview slot: the uploaded image/video, or (none set, or it fails to load) a mockup drawn from the skill's text. */
+export function SkillPreview({ skill, categoryName, compact = false, className, children }: SkillPreviewProps) {
   const url = skill.preview_url
+  const [failed, setFailed] = useState<string | null>(null)
+  const showMedia = url && failed !== url
   return (
     <div className={cn('relative flex items-center justify-center overflow-hidden bg-glow', className)}>
-      {url ? (
+      {showMedia ? (
         isVideo(url) ? (
-          <video src={url} className="absolute inset-0 size-full object-cover" autoPlay muted loop playsInline aria-label={`${skill.title} example output`} />
+          <video src={url} className="absolute inset-0 size-full object-cover" autoPlay muted loop playsInline aria-label={`${skill.title} example output`} onError={() => setFailed(url)} />
         ) : (
-          <img src={url} alt={`${skill.title} example output`} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+          <img src={url} alt={`${skill.title} example output`} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" onError={() => setFailed(url)} />
         )
       ) : (
-        <div className="flex flex-col items-center gap-sm">
-          <CategoryIcon icon={icon} style={{ width: iconSize, height: iconSize }} strokeWidth={iconSize > 40 ? 1.5 : 1.75} className="text-accent-fg drop-shadow-[0_0_12px_rgb(139_92_246/0.6)] transition-transform duration-500 ease-out group-hover:scale-110" />
-          {placeholderText && <p className="type-body-sm text-secondary">{placeholderText}</p>}
+        <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+          <AutoPreview skill={skill} categoryName={categoryName} compact={compact} />
         </div>
       )}
       {children}
