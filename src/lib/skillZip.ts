@@ -65,6 +65,34 @@ function unzipAsync(data: Uint8Array, wanted: (name: string) => boolean, onInfo:
   })
 }
 
+/** A "zip of zips" (like a pack of skills) can be this big; each skill inside still has the 20 MB limit. */
+export const MAX_BUNDLE_BYTES = 500 * 1024 * 1024
+
+/**
+ * If the zip is a pack of skill zips (zips inside, no SKILL.md of its own), returns
+ * the skill zips inside it, with preview images left in place. Otherwise returns null.
+ */
+export async function unpackBundle(file: File): Promise<File[] | null> {
+  if (file.size > MAX_BUNDLE_BYTES) throw new Error('That zip is over 500 MB.')
+  let hasSkill = false
+  let inner = 0
+  const data = new Uint8Array(await file.arrayBuffer())
+  const out = await unzipAsync(
+    data,
+    (n) => !IGNORED.test(n) && /\.zip$/i.test(n),
+    (f) => {
+      if (/(^|\/)SKILL\.md$/i.test(f.name) || /\.claude-plugin\/plugin\.json$/.test(f.name)) hasSkill = true
+      if (/\.zip$/i.test(f.name) && !IGNORED.test(f.name)) inner++
+    },
+  ).catch(() => {
+    throw new Error("Couldn't open that zip. Is it a valid .zip file?")
+  })
+  if (hasSkill || inner === 0) return null
+  return Object.entries(out)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, bytes]) => new File([bytes as Uint8Array<ArrayBuffer>], name.split('/').pop()!, { type: 'application/zip' }))
+}
+
 function frontmatter(text: string) {
   const m = /^\uFEFF?---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?/.exec(text)
   const fm = m?.[1] ?? ''

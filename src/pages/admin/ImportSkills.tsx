@@ -5,18 +5,18 @@ import { AdminHeader, Panel } from '@/components/admin/AdminLayout'
 import { Button } from '@/components/ui/Button'
 import { TagChip } from '@/components/ui/TagChip'
 import { Toggle } from '@/components/ui/Toggle'
-import { saveSkill, uploadPreview, uploadSkillZip } from '@/lib/api'
+import { patchSkill, saveSkill, uploadPreview, uploadSkillZip } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { pluralize } from '@/lib/format'
 import { useLookups, useSkills } from '@/lib/hooks'
 import { SLUG_RE, detectWorksWith, skillFromZip } from '@/lib/skillImport'
-import { readSkillZip } from '@/lib/skillZip'
+import { MAX_ZIP_BYTES, readSkillZip, unpackBundle } from '@/lib/skillZip'
 import { invalidate } from '@/lib/useData'
 
 type Status = 'waiting' | 'working' | 'done' | 'skipped' | 'failed'
 type Row = { id: string; file: File; status: Status; message?: string; slug?: string; title?: string }
 
-const MAX_FILES = 200
+const MAX_FILES = 400
 
 /** Upload many skill zips at once: each is read, stored and saved like a single upload. */
 export default function ImportSkills() {
@@ -31,12 +31,35 @@ export default function ImportSkills() {
   const allAis = ais.filter((a) => a.enabled).map((a) => a.slug)
   const chosenAis = worksWith ?? allAis
 
-  const addFiles = (list: FileList | null) => {
+  const [unpacking, setUnpacking] = useState<string | null>(null)
+  const [packNote, setPackNote] = useState<string | null>(null)
+
+  /** Adds skill zips; a pack of zips (like design-skills-all.zip) is opened and its skills added one by one. */
+  const addFiles = async (list: FileList | null) => {
     if (!list) return
-    const zips = [...list].filter((f) => /\.zip$/i.test(f.name))
+    const picked = [...list].filter((f) => /\.zip$/i.test(f.name))
+    const zips: File[] = []
+    const notes: string[] = []
+    for (const f of picked) {
+      try {
+        // A pack holds zips and no SKILL.md of its own; anything else is a single skill.
+        setUnpacking(f.name)
+        const inner = await unpackBundle(f)
+        if (inner) {
+          zips.push(...inner)
+          notes.push(`${f.name}: ${pluralize(inner.length, 'skill zip')} found`)
+        } else zips.push(f)
+      } catch (e) {
+        notes.push(`${f.name}: ${e instanceof Error ? e.message : "couldn't open it"}`)
+      }
+    }
+    setUnpacking(null)
+    setPackNote(notes.length ? notes.join(' · ') : null)
     setRows((prev) => {
       const names = new Set(prev.map((r) => r.file.name))
-      const fresh = zips.filter((f) => !names.has(f.name)).map((file) => ({ id: `${file.name}-${file.size}`, file, status: 'waiting' as Status }))
+      const fresh = zips
+        .filter((f) => !names.has(f.name) && (names.add(f.name), true))
+        .map((file) => ({ id: `${file.name}-${file.size}`, file, status: (file.size > MAX_ZIP_BYTES ? 'failed' : 'waiting') as Status, message: file.size > MAX_ZIP_BYTES ? 'That zip is over 20 MB.' : undefined }))
       return [...prev, ...fresh].slice(0, MAX_FILES)
     })
   }
@@ -71,7 +94,15 @@ export default function ImportSkills() {
           continue
         }
         if (taken.has(draft.slug)) {
-          update(row.id, { status: 'skipped', slug: draft.slug, title: draft.title, message: 'Already on your site.' })
+          // Already imported: just give it the zip's image if it has none yet.
+          const current = skills.find((s) => s.slug === draft.slug)
+          if (current && !current.preview_url && info.preview) {
+            update(row.id, { message: 'Adding image…' })
+            await patchSkill(draft.slug, { preview_url: await uploadPreview(draft.slug, info.preview) })
+            update(row.id, { status: 'done', slug: draft.slug, title: draft.title, message: 'Already on your site · image added' })
+          } else {
+            update(row.id, { status: 'skipped', slug: draft.slug, title: draft.title, message: 'Already on your site.' })
+          }
           continue
         }
         update(row.id, { message: 'Uploading…' })
@@ -134,7 +165,13 @@ export default function ImportSkills() {
       >
         <FileArchive aria-hidden className="size-7 text-accent-fg" />
         <p className="type-title text-primary">Drop all your skill zips here</p>
-        <p className="type-body-sm text-muted">Up to {MAX_FILES} at a time · each zip up to 20 MB</p>
+        <p className="type-body-sm text-muted">Up to {MAX_FILES} at a time · each skill up to 20 MB · a zip full of skill zips works too</p>
+        {unpacking && (
+          <p className="flex items-center gap-xs type-body-sm text-secondary" aria-live="polite">
+            <Loader2 aria-hidden className="size-4 animate-spin" /> Opening {unpacking}…
+          </p>
+        )}
+        {packNote && !unpacking && <p className="type-body-sm text-secondary" aria-live="polite">{packNote}</p>}
         <label className="mt-xs">
           <input type="file" accept=".zip,application/zip" multiple className="peer sr-only" disabled={running} onChange={(e) => addFiles(e.target.files)} />
           <span className="inline-flex cursor-pointer items-center gap-xs rounded-full border border-line-strong bg-elevated px-md py-xs type-label text-primary hover:bg-hover peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--color-border-accent)]">
