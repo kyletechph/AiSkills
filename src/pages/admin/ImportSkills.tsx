@@ -5,7 +5,7 @@ import { AdminHeader, Panel } from '@/components/admin/AdminLayout'
 import { Button } from '@/components/ui/Button'
 import { TagChip } from '@/components/ui/TagChip'
 import { Toggle } from '@/components/ui/Toggle'
-import { saveSkill, uploadSkillZip } from '@/lib/api'
+import { saveSkill, uploadPreview, uploadSkillZip } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { pluralize } from '@/lib/format'
 import { useLookups, useSkills } from '@/lib/hooks'
@@ -76,7 +76,8 @@ export default function ImportSkills() {
         }
         update(row.id, { message: 'Uploading…' })
         const url = await uploadSkillZip(draft.slug, row.file)
-        await saveSkill({ ...draft, download_url: url })
+        const preview_url = info.preview ? await uploadPreview(draft.slug, info.preview) : null
+        await saveSkill({ ...draft, download_url: url, preview_url })
         taken.add(draft.slug)
         const aiNames = draft.works_with.length === allAis.length ? 'all AIs' : draft.works_with.map((s) => ais.find((a) => a.slug === s)?.name ?? s).join(', ')
         update(row.id, {

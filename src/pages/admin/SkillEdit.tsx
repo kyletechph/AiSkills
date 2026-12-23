@@ -385,6 +385,8 @@ function SkillEdit() {
       const vocabulary = topTags(skills ?? [], 40)
       const haystack = `${info.name ?? ''} ${description}`.toLowerCase()
       const url = await uploadSkillZip(slug || 'skill', file)
+      // Keep an image the admin already chose; otherwise use the zip's preview.png.
+      const preview_url = form.preview_url ?? (info.preview ? await uploadPreview(slug || 'skill', info.preview) : null)
       // A CREDITS.md means someone else made it: switch to a credited community item.
       const credited = info.credit
       const source = credited ? 'community' : form.source
@@ -398,6 +400,7 @@ function SkillEdit() {
           repo_path: credited.repoPath ?? null,
         }),
         type: 'skill',
+        preview_url,
         slug,
         title: titleCase(info.name || info.folder),
         short_description: shortFrom(description),

@@ -7,7 +7,7 @@ import { unzip, type UnzipFileInfo } from 'fflate'
 
 export const MAX_ZIP_BYTES = 20 * 1024 * 1024
 const MAX_UNPACKED_BYTES = 60 * 1024 * 1024
-const MAX_FILES = 1000
+const MAX_FILES = 2000
 
 export type ZipSkill = {
   kind: 'skill' | 'plugin'
@@ -24,6 +24,8 @@ export type ZipSkill = {
   fileCount: number
   /** From a CREDITS.md in the zip: who made it and where it comes from. */
   credit?: { author?: string; authorUrl?: string; repo?: string; repoPath?: string; license?: string }
+  /** A preview.png/jpg/webp/gif next to SKILL.md: used as the card image. */
+  preview?: File
 }
 
 /**
@@ -154,13 +156,17 @@ function buildTree(root: string, paths: string[]) {
   return lines.join('\n')
 }
 
+const PREVIEW_RE = /^preview\.(png|jpe?g|webp|gif)$/i
+const MAX_PREVIEW_BYTES = 5 * 1024 * 1024
+const PREVIEW_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }
+
 export async function readSkillZip(file: File): Promise<ZipSkill> {
   if (!/\.zip$/i.test(file.name)) throw new Error('Choose a .zip file.')
   if (file.size > MAX_ZIP_BYTES) throw new Error('That zip is over 20 MB.')
 
   const names: string[] = []
   let unpacked = 0
-  const isKeyFile = (n: string) => /(^|\/)(SKILL\.md|(?:AISKILLS-)?CREDITS\.md|\.claude-plugin\/plugin\.json|LICEN[CS]E(\.md|\.txt)?)$/i.test(n)
+  const isKeyFile = (n: string) => /(^|\/)(SKILL\.md|(?:AISKILLS-)?CREDITS\.md|\.claude-plugin\/plugin\.json|LICEN[CS]E(\.md|\.txt)?|preview\.(png|jpe?g|webp|gif))$/i.test(n)
   const data = new Uint8Array(await file.arrayBuffer())
   const files = await unzipAsync(
     data,
@@ -218,6 +224,10 @@ export async function readSkillZip(file: File): Promise<ZipSkill> {
   const creditsFile = inRoot.find((n) => /AISKILLS-CREDITS\.md$/i.test(n)) ?? inRoot.find((n) => /(^|\/)CREDITS\.md$/i.test(n))
   const credit = creditsFile ? parseCredits(text(creditsFile)) : undefined
   if (credit?.license) license = credit.license
+  const previewName = inRoot.find((n) => PREVIEW_RE.test(n.slice(rootPrefix.length)))
+  const preview = previewName && files[previewName].length <= MAX_PREVIEW_BYTES
+    ? new File([files[previewName] as Uint8Array<ArrayBuffer>], previewName.split('/').pop()!, { type: PREVIEW_TYPES[previewName.split('.').pop()!.toLowerCase()] })
+    : undefined
 
   return {
     kind,
@@ -232,6 +242,7 @@ export async function readSkillZip(file: File): Promise<ZipSkill> {
     author: credit?.author ?? author,
     fileCount: inside.length,
     credit,
+    preview,
   }
 }
 
