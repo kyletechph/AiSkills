@@ -107,7 +107,16 @@ export default function ImportSkills() {
         }
         update(row.id, { message: 'Uploading…' })
         const url = await uploadSkillZip(draft.slug, row.file)
-        const preview_url = info.preview ? await uploadPreview(draft.slug, info.preview) : null
+        // A failed image upload shouldn't stop the skill from being added: it keeps the drawn preview.
+        let preview_url: string | null = null
+        let imageNote = ''
+        if (info.preview) {
+          try {
+            preview_url = await uploadPreview(draft.slug, info.preview)
+          } catch (e) {
+            imageNote = ` · image not added: ${e instanceof Error ? e.message : 'upload failed'}`
+          }
+        }
         await saveSkill({ ...draft, download_url: url, preview_url })
         taken.add(draft.slug)
         const aiNames = draft.works_with.length === allAis.length ? 'all AIs' : draft.works_with.map((s) => ais.find((a) => a.slug === s)?.name ?? s).join(', ')
@@ -115,7 +124,7 @@ export default function ImportSkills() {
           status: 'done',
           slug: draft.slug,
           title: draft.title,
-          message: `${categories.find((c) => c.slug === draft.category)?.name ?? draft.category} · ${aiNames}${draft.author_name && draft.source === 'community' ? ` · by ${draft.author_name}` : ''}`,
+          message: `${categories.find((c) => c.slug === draft.category)?.name ?? draft.category} · ${aiNames}${draft.author_name && draft.source === 'community' ? ` · by ${draft.author_name}` : ''}${imageNote}`,
         })
       } catch (e) {
         update(row.id, { status: 'failed', message: e instanceof Error ? e.message : 'Something went wrong.' })

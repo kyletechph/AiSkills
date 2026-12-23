@@ -254,7 +254,8 @@ export async function uploadPreview(slug: string, file: File, folder = ''): Prom
   if (!supabase) return URL.createObjectURL(file)
   const ext = file.name.split('.').pop()?.toLowerCase() ?? 'png'
   const path = `${folder}${slug}/${Date.now()}.${ext}`
-  must(await supabase.storage.from(PREVIEW_BUCKET).upload(path, file, { upsert: true, contentType: file.type }))
+  // Each upload gets a new path, so no upsert: upsert also needs a SELECT policy on storage, which uploads don't have.
+  must(await supabase.storage.from(PREVIEW_BUCKET).upload(path, file, { upsert: false, contentType: file.type }))
   return supabase.storage.from(PREVIEW_BUCKET).getPublicUrl(path).data.publicUrl
 }
 
