@@ -39,7 +39,7 @@ export default function Browse({ type }: { type: 'skill' | 'plugin' }) {
   const sort = (params.get('sort') as SortKey) || 'downloads'
   const tags = useMemo(() => params.get('tags')?.split(',').filter(Boolean) ?? [], [params])
 
-  useTitle(ai ? `${ai.name} ${noun}s` : undefined)
+  useTitle(ai ? `Free ${ai.name} ${noun}s` : undefined, ai ? `Browse free ${ai.name} ${noun}s for design, coding, writing and animation, with install steps for ${ai.name}.` : undefined)
   useEffect(() => {
     if (ai) setPreferredAi(ai.slug)
   }, [ai])

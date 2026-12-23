@@ -108,7 +108,12 @@ export default function ItemDetail({ type }: { type: 'skill' | 'plugin' }) {
   const item = skills?.find((s) => s.slug === slug && s.type === type)
   const category = categories.find((c) => c.slug === item?.category)
 
-  useTitle(item?.title)
+  const noun = type === 'plugin' ? 'plugin' : 'skill'
+  // e.g. "Logo Design: free AI skill" + its own description, for search results and shared links.
+  useTitle(
+    item ? `${item.title}: free AI ${noun}` : undefined,
+    item ? `${item.short_description} Free ${category?.name ?? ''} ${noun} for ${item.works_with.length > 3 ? 'Claude, ChatGPT, Cursor and more' : item.works_with.map((s) => ais.find((a) => a.slug === s)?.name ?? s).join(', ')}.` : undefined,
+  )
   useEffect(() => {
     if (item) trackEvent('skill_view', { skill_slug: item.slug })
   }, [item?.slug]) // eslint-disable-line react-hooks/exhaustive-deps
