@@ -2,6 +2,7 @@ import { AlertTriangle, Check, ExternalLink, FileArchive, FolderGit2, LayoutGrid
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AdminHeader, Panel } from '@/components/admin/AdminLayout'
+import { AutoPreview } from '@/components/AutoPreview'
 import { CategoryIcon } from '@/components/CategoryIcon'
 import { SkillCard } from '@/components/SkillCard'
 import { Button } from '@/components/ui/Button'
@@ -106,6 +107,7 @@ function SkillEdit() {
   const [saving, setSaving] = useState<'draft' | 'publish' | null>(null)
   const [uploading, setUploading] = useState(false)
   const [dragOver, setDragOver] = useState(false)
+  const [zipImageBusy, setZipImageBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const fileRef = useRef<HTMLInputElement>(null)
@@ -134,6 +136,24 @@ function SkillEdit() {
   }, [form, isNew, existing, categories, params])
 
   const set = <K extends keyof SkillInput>(key: K, value: SkillInput[K]) => setForm((f) => (f ? { ...f, [key]: value } : f))
+
+  /** Reads preview.jpg (or .png/.webp/.gif) back out of the stored zip and uses it as the image. */
+  const applyZipImage = async () => {
+    if (!form?.download_url) return
+    setZipImageBusy(true)
+    try {
+      const res = await fetch(form.download_url)
+      if (!res.ok) throw new Error("Couldn't download the stored zip.")
+      const info = await readSkillZip(new File([await res.blob()], `${form.slug || 'skill'}.zip`, { type: 'application/zip' }))
+      if (!info.preview) return toast('That zip has no preview image. The drawn preview stays.', 'error')
+      set('preview_url', await uploadPreview(form.slug || 'skill', info.preview))
+      toast('Image added from the zip. Save to keep it.')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not read the zip.', 'error')
+    } finally {
+      setZipImageBusy(false)
+    }
+  }
 
   const parsed = useMemo(() => {
     if (!form) return { category: '', slug: '' }
@@ -486,7 +506,7 @@ function SkillEdit() {
             <span className="text-primary">{isNew ? 'New' : 'Edit'}</span>
           </nav>
         }
-        title={isNew ? `New ${noun}` : existing!.title}
+        title={isNew ? `New ${noun}` : (existing?.title ?? form.title)}
         subtitle={locked ? 'Publish unlocks once the files are found: upload a .zip below, or enter a GitHub folder that has a SKILL.md.' : undefined}
         actions={
           <>
@@ -785,6 +805,19 @@ function SkillEdit() {
           <fieldset disabled={locked} className={cn('min-w-0 transition-opacity', locked && 'opacity-40')}>
             <legend className="sr-only">Preview media</legend>
             <Panel title="3. Preview media">
+              {!form.preview_url && (
+                <div className="flex flex-wrap items-center gap-md rounded-lg border border-line bg-page p-sm">
+                  <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-sm">
+                    <AutoPreview skill={form} categoryName={categories.find((c) => c.slug === form.category)?.name} compact />
+                  </div>
+                  <p className="min-w-0 flex-1 type-body-sm text-secondary">No image uploaded. Visitors see this preview, drawn from the title and description.</p>
+                  {form.download_url && (
+                    <Button variant="ghost" size="small" iconLeft={zipImageBusy ? <Loader2 className="animate-spin" /> : <FileArchive />} disabled={zipImageBusy} onClick={applyZipImage}>
+                      Use image from zip
+                    </Button>
+                  )}
+                </div>
+              )}
               {form.preview_url && (
                 <div className="flex items-center gap-md rounded-lg border border-line bg-page p-sm">
                   {/\.(mp4|webm)(\?|$)/i.test(form.preview_url) ? (

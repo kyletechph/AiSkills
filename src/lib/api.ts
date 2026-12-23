@@ -144,7 +144,7 @@ export async function saveSkill(input: SkillInput, originalSlug?: string): Promi
   else must(await supabase.from('skills').insert(input))
 }
 
-export async function patchSkill(slug: string, patch: Partial<Pick<Skill, 'featured' | 'published'>>) {
+export async function patchSkill(slug: string, patch: Partial<Pick<Skill, 'featured' | 'published' | 'preview_url'>>) {
   if (!supabase) {
     const s = mem.skills.find((x) => x.slug === slug)
     if (s) Object.assign(s, patch)
@@ -256,6 +256,21 @@ export async function uploadPreview(slug: string, file: File, folder = ''): Prom
   const path = `${folder}${slug}/${Date.now()}.${ext}`
   must(await supabase.storage.from(PREVIEW_BUCKET).upload(path, file, { upsert: true, contentType: file.type }))
   return supabase.storage.from(PREVIEW_BUCKET).getPublicUrl(path).data.publicUrl
+}
+
+/**
+ * Takes the preview.png/jpg/webp/gif out of a skill's stored zip, uploads it as the
+ * skill's preview, saves it, and returns its URL (null when the zip has none).
+ */
+export async function previewFromStoredZip(slug: string, downloadUrl: string): Promise<string | null> {
+  const { readSkillZip } = await import('./skillZip')
+  const res = await fetch(downloadUrl)
+  if (!res.ok) throw new Error(`Couldn't download the zip for ${slug}.`)
+  const info = await readSkillZip(new File([await res.blob()], `${slug}.zip`, { type: 'application/zip' }))
+  if (!info.preview) return null
+  const url = await uploadPreview(slug, info.preview)
+  await patchSkill(slug, { preview_url: url })
+  return url
 }
 
 /** Stores an uploaded skill .zip and returns its public URL. */

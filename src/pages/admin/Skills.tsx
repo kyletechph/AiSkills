@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Filter, LayoutGrid, Plus, Trash2, Upload, X } from 'lucide-react'
+import { Eye, EyeOff, Filter, ImagePlus, LayoutGrid, Plus, Trash2, Upload, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AdminHeader } from '@/components/admin/AdminLayout'
@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Modal } from '@/components/ui/Modal'
 import { SearchField } from '@/components/ui/SearchField'
 import { TypeSwitch } from '@/components/ui/TypeSwitch'
-import { deleteSkill, deleteSkills, patchSkill, setPublished } from '@/lib/api'
+import { deleteSkill, deleteSkills, patchSkill, previewFromStoredZip, setPublished } from '@/lib/api'
 import { GITHUB_REPO } from '@/lib/constants'
 import { matchesQuery } from '@/lib/filter'
 import { pluralize } from '@/lib/format'
@@ -35,6 +35,7 @@ export default function Skills() {
   const [busy, setBusy] = useState(false)
 
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [progress, setProgress] = useState<string | null>(null)
   const [confirmBulk, setConfirmBulk] = useState(false)
   const headerBox = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -116,6 +117,31 @@ export default function Skills() {
     }
   }
 
+  // Skills imported without their image: read preview.jpg back out of the stored zip.
+  const needImage = picked.filter((s) => !s.preview_url && s.download_url)
+  const bulkImages = async () => {
+    setBusy(true)
+    let added = 0
+    let none = 0
+    let failed = 0
+    for (const [i, s] of needImage.entries()) {
+      setProgress(`Adding images… ${i + 1} of ${needImage.length}`)
+      try {
+        if (await previewFromStoredZip(s.slug, s.download_url!)) added++
+        else none++
+      } catch {
+        failed++
+      }
+    }
+    setProgress(null)
+    setBusy(false)
+    invalidate('skills')
+    const parts = [`Added ${pluralize(added, 'image')}`]
+    if (none) parts.push(`${none} had no image in the zip (they keep the drawn preview)`)
+    if (failed) parts.push(`${failed} failed`)
+    toast(parts.join(' · '), failed && !added ? 'error' : undefined)
+  }
+
   const bulkDelete = async () => {
     setBusy(true)
     try {
@@ -190,6 +216,12 @@ export default function Skills() {
             </button>
           )}
           <span className="flex-1" />
+          {progress && <span className="type-body-sm text-secondary" aria-live="polite">{progress}</span>}
+          {needImage.length > 0 && (
+            <Button variant="ghost" size="small" iconLeft={<ImagePlus />} disabled={busy} onClick={bulkImages}>
+              Add images from zips ({needImage.length})
+            </Button>
+          )}
           <Button variant="ghost" size="small" iconLeft={<Eye />} disabled={busy} onClick={() => bulkPublish(true)}>
             Publish
           </Button>
