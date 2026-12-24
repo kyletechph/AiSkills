@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { AutoPreview, type AutoPreviewSkill } from '@/components/AutoPreview'
 import { isNew } from '@/lib/api'
 import { cn } from '@/lib/cn'
-import { compactNumber } from '@/lib/format'
+import { MIN_PUBLIC_COUNT, compactNumber } from '@/lib/format'
 import type { Category, SkillWithStats } from '@/lib/types'
 
 type SkillCardProps = {
@@ -38,10 +38,12 @@ export function SkillCard({ skill, category, showType = true, className }: Skill
             {category?.name ?? skill.category}
             {skill.source === 'community' && skill.author_name && <span> · by {skill.author_name}</span>}
           </p>
-          <p className="flex shrink-0 items-center gap-1 type-caption text-muted" aria-label={`${skill.downloads} downloads`}>
-            <Download aria-hidden className="size-3" strokeWidth={2} />
-            {compactNumber(skill.downloads)}
-          </p>
+          {skill.downloads >= MIN_PUBLIC_COUNT && (
+            <p className="flex shrink-0 items-center gap-1 type-caption text-muted" aria-label={`${skill.downloads} downloads`}>
+              <Download aria-hidden className="size-3" strokeWidth={2} />
+              {compactNumber(skill.downloads)}
+            </p>
+          )}
         </div>
       </div>
     </Link>

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { CommandBox } from '@/components/ui/CommandBox'
 import { isNew, trackEvent } from '@/lib/api'
 import { GITHUB_URL, skillCommand } from '@/lib/constants'
-import { fullNumber, pluralize } from '@/lib/format'
+import { MIN_PUBLIC_COUNT, fullNumber, pluralize } from '@/lib/format'
 import { useCategories, usePublishedSkills } from '@/lib/hooks'
 import { useCountUp, useTypewriter } from '@/lib/motion'
 import { HeroBackdrop } from '@/components/motion/HeroBackdrop'
@@ -88,15 +88,17 @@ export default function Home() {
             Star on GitHub
           </Button>
         </div>
-        <p style={d(320)} className="flex animate-fade-up items-center gap-xs type-body-sm text-secondary">
-          <span aria-hidden className="relative flex size-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-60" />
-            <span className="size-2 rounded-full bg-success shadow-[0_0_8px_var(--color-status-success)]" />
-          </span>
-          <span>
-            <strong className="font-semibold tabular-nums text-primary">{fullNumber(downloadsShown)}</strong> skills downloaded so far
-          </span>
-        </p>
+        {totalDownloads >= MIN_PUBLIC_COUNT && (
+          <p style={d(320)} className="flex animate-fade-up items-center gap-xs type-body-sm text-secondary">
+            <span aria-hidden className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-60" />
+              <span className="size-2 rounded-full bg-success shadow-[0_0_8px_var(--color-status-success)]" />
+            </span>
+            <span>
+              <strong className="font-semibold tabular-nums text-primary">{fullNumber(downloadsShown)}</strong> skills downloaded so far
+            </span>
+          </p>
+        )}
       </section>
 
       {/* Mobile: install line + featured carousel */}

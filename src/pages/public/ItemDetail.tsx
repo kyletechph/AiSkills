@@ -11,7 +11,7 @@ import { InstallTabs } from '@/components/ui/InstallTabs'
 import { Modal } from '@/components/ui/Modal'
 import { isNew, trackEvent } from '@/lib/api'
 import { downloadUrl, isCommunity, isHostedZip, itemSkillCommand, itemSourceUrl, marketplaceCommand, pluginInstallCommand } from '@/lib/constants'
-import { fullNumber } from '@/lib/format'
+import { MIN_PUBLIC_COUNT, fullNumber } from '@/lib/format'
 import { useAis, useCategories, usePublishedSkills } from '@/lib/hooks'
 import { getPreferredAi } from '@/lib/preferences'
 import type { Ai, SkillWithStats } from '@/lib/types'
@@ -266,12 +266,16 @@ function InstallPanel({ item, ais, categoryName }: { item: SkillWithStats; ais: 
       <h1 className="type-h2 text-primary">{item.title}</h1>
       <p className="type-body text-secondary">{item.short_description}</p>
       {community && <Credit item={item} />}
-      <div className="flex flex-wrap gap-md">
-        <Stat icon={<Download aria-hidden strokeWidth={2} />}>
-          {fullNumber(item.downloads)} {isPlugin ? 'installs' : 'downloads'}
-        </Stat>
-        <Stat icon={<Eye aria-hidden strokeWidth={2} />}>{fullNumber(item.views)} views</Stat>
-      </div>
+      {(item.downloads >= MIN_PUBLIC_COUNT || item.views >= MIN_PUBLIC_COUNT) && (
+        <div className="flex flex-wrap gap-md">
+          {item.downloads >= MIN_PUBLIC_COUNT && (
+            <Stat icon={<Download aria-hidden strokeWidth={2} />}>
+              {fullNumber(item.downloads)} {isPlugin ? 'installs' : 'downloads'}
+            </Stat>
+          )}
+          {item.views >= MIN_PUBLIC_COUNT && <Stat icon={<Eye aria-hidden strokeWidth={2} />}>{fullNumber(item.views)} views</Stat>}
+        </div>
+      )}
       <div className="flex flex-col gap-xs">
         <p className="type-caption text-muted">Works with</p>
         <div className="flex flex-wrap gap-1.5">

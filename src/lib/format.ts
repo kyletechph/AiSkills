@@ -7,6 +7,9 @@ export function compactNumber(n: number): string {
   return String(n)
 }
 
+/** Public pages only show a count once it reaches this; small numbers are hidden (admin shows all). */
+export const MIN_PUBLIC_COUNT = 10
+
 /** 24812 -> "24,812" */
 export function fullNumber(n: number): string {
   return n.toLocaleString('en-US')
